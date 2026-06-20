@@ -1,0 +1,54 @@
+# ===== 敏感配置（绝不入仓库）=====
+.env
+.env.local
+.env.*.local
+**/.env
+# 保留示例文件
+!**/.env.example
+!**/*.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.pyre/
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# ===== Node / 前端 =====
+node_modules/
+.vite/
+.npm/
+.pnpm-store/
+# 前端构建产物
+frontend/dist/
+frontend/.vite/
+
+# ===== 日志与运行时产物 =====
+*.log
+logs/
+backend.log
+frontend.log
+*.pid
+*.seed
+
+# ===== 操作系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 设计 / 临时 =====
+.sdd/tmp/

@@ -1,0 +1,449 @@
+{
+  "project": "manus_agent",
+  "project_type": "web",
+  "created": "2026-05-24",
+  "source_files": {
+    "prd": "docs/PRD.md",
+    "plan": "docs/Plan.md",
+    "api_contracts": "docs/api-contracts.md"
+  },
+  "external_services": [
+    {
+      "name": "DeepSeek Chat",
+      "required": true,
+      "config_keys": ["DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL"],
+      "tester_access_required": "测试 Key + 可调用额度（Planner/Executor/穿衣建议工具）",
+      "fallback_allowed": true,
+      "status": "confirmed"
+    },
+    {
+      "name": "高德天气 API",
+      "required": true,
+      "config_keys": ["AMAP_API_KEY"],
+      "tester_access_required": "测试 Key + 可调用额度",
+      "fallback_allowed": true,
+      "status": "confirmed"
+    },
+    {
+      "name": "高德 POI API",
+      "required": true,
+      "config_keys": ["AMAP_API_KEY"],
+      "tester_access_required": "测试 Key + 可调用额度（餐厅/景点搜索）",
+      "fallback_allowed": true,
+      "status": "confirmed"
+    },
+    {
+      "name": "Tavily Search API",
+      "required": true,
+      "config_keys": ["TAVILY_API_KEY"],
+      "tester_access_required": "测试 Key + 可调用额度",
+      "fallback_allowed": true,
+      "status": "confirmed"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "前端工程初始化与 Mock 基础设施",
+      "type": "frontend",
+      "description": "在 frontend/ 初始化 Vue 3 + TypeScript + Vite + Tailwind CSS + Pinia；配置 VITE_USE_MOCK、VITE_WS_URL（默认 ws://localhost:8000/ws）；建立 components/、store/、services/、mocks/ 目录；定义与 api-contracts.md 一致的 WebSocket 消息 TypeScript 类型；准备 websocket.mock.ts 模拟推送框架（CustomEvent 或等价方案）。",
+      "source_feature": "阶段1-前端MVP",
+      "acceptanceCriteria": [
+        "项目在本地可启动，浏览器打开根路径可见基础壳页面且无阻断性控制台错误",
+        "README 或 .env.example 中说明如何通过 VITE_USE_MOCK 切换 Mock/真实后端"
+      ],
+      "technicalChecks": [
+        "Typecheck passes",
+        "Lint passes",
+        "WebSocket 消息类型与 api-contracts.md 五种 type 及 payload 字段一致",
+        "frontend/src/mocks/websocket.mock.ts 骨架可导入",
+        "响应式布局基准（1440px、1280px/1920px）在全局样式中已配置"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": [],
+        "services": ["frontend/src/services/websocket.ts"],
+        "realApiEndpoints": [],
+        "mockExitCriteria": []
+      },
+      "externalServices": [],
+      "dependencies": [],
+      "priority": 1,
+      "rules_files": ["dev-standards/frontend.md"],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 1,
+      "blocked": false,
+      "notes": "",
+      "user_gate": false
+    },
+    {
+      "id": "T-002",
+      "title": "P01 主页 Mock 实现（旅行规划演示 UI）",
+      "type": "frontend",
+      "description": "实现 P01 单页应用：QueryInput、FlowDiagram（NodeCard、ArrowIndicator）、LogPanel（LogEntry）、AnswerCard；Pinia store/agent.ts 管理节点状态、日志、回答；websocket.ts 在 VITE_USE_MOCK=true 时走 mocks/websocket.mock.ts 按 api-contracts.md 示例顺序模拟 node_status、edge_highlight、log、final_answer；覆盖 Plan F-01-01～F-01-04 及 Plan F-01-05（连接状态 UI 模拟）、Plan F-01-06（错误 alert 模拟）。PRD 约束：V1 不提供「重置对话」按钮，用刷新页面代替。",
+      "source_feature": "F-01-01,F-01-02,F-01-03,F-01-04,F-01-05,F-01-06",
+      "acceptanceCriteria": [
+        "用户打开主页，可见顶部 Query 输入框与发送按钮，左侧 Agent 流转图（START→Planner↔Executor→END），右侧日志区与底部回答区，布局与原型一致",
+        "用户输入「帮我规划北京3日游」并点击发送（或按 Enter），输入框进入禁用/加载态；约 2 秒内左侧 Planner 节点变为进行中样式，日志区逐条追加 Mock 日志",
+        "Mock 推送过程中，Planner→Executor 时向下箭头高亮约 3 秒，Executor→Planner 时向上箭头高亮约 3 秒，节点完成后显示绿色勾",
+        "Mock 流程结束后，底部回答卡片展开并正确渲染 Markdown（标题、列表、粗体等），输入框恢复可编辑",
+        "用户提交空内容时，本页提示「Query 不能为空」；超过 500 字时提示「Query 过长」，不触发 Mock 流程",
+        "页面顶部或角落展示模拟的连接状态（如「演示模式」），不建立真实 WebSocket；用户可看到 Mock 错误场景时弹出 alert 提示（V1 简化错误 UI，非 Toast/Modal）",
+        "页面上无「重置对话」按钮（V1 用浏览器刷新重新开始）"
+      ],
+      "technicalChecks": [
+        "Typecheck passes",
+        "Lint passes",
+        "Mock 消息字段、枚举值与 api-contracts.md 完全一致",
+        "VITE_USE_MOCK=true 时不连接真实 ws://localhost:8000/ws",
+        "未调用真实 DeepSeek/高德/Tavily",
+        "响应式布局在 1440px 与 1280px/1920px 下正常"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": ["frontend/src/App.vue", "frontend/src/components/"],
+        "services": ["frontend/src/services/websocket.ts", "frontend/src/store/agent.ts"],
+        "realApiEndpoints": [],
+        "mockExitCriteria": []
+      },
+      "externalServices": [],
+      "dependencies": ["T-001"],
+      "priority": 2,
+      "rules_files": ["dev-standards/frontend.md"],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 2,
+      "blocked": false,
+      "notes": "",
+      "user_gate": true
+    },
+    {
+      "id": "T-003",
+      "title": "后端 PyCore 框架、配置与健康检查",
+      "type": "backend",
+      "description": "创建 backend/ 目录结构（src/main.py、src/core/config.py、src/utils/logger.py、src/api/ 等）；基于 pycore.api.APIServer 创建应用；ConfigManager 读取 .env（DEEPSEEK_*、AMAP_API_KEY、TAVILY_API_KEY 等）；结构化日志；实现 GET /health 符合 api-contracts.md；注册 CORS；复制 pyproject.toml 工具链。本项目无数据库，不引入 init_db。",
+      "source_feature": "B00-01,B00-02,B00-03,B00-04",
+      "acceptanceCriteria": [
+        "backend/src/main.py 使用 pycore.api.APIServer，未自行重写独立 server/config/logger 框架",
+        "backend/src/core/config.py 使用 pycore.core.ConfigManager，敏感配置从 .env 读取，代码无硬编码 API Key",
+        "GET /health 返回 HTTP 200 且 JSON 含 status、version、timestamp，格式符合 api-contracts.md",
+        "pyproject.toml 已配置 ruff、mypy、pytest，质量门禁仅覆盖 backend/src 与 backend/tests"
+      ],
+      "technicalChecks": [
+        "python3.11 -m ruff check backend/src backend/tests 通过",
+        "python3.11 -m mypy backend/src backend/tests 通过",
+        "cd backend && PYTHONPATH=.. python3.11 -m uvicorn src.main:app --host 127.0.0.1 --port 18000 可短时启动",
+        "GET /health 返回 200",
+        "CORS 中间件已注册",
+        "pycore/ 未纳入项目业务代码质量门禁",
+        "不硬编码密钥"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": [],
+        "services": [],
+        "realApiEndpoints": ["GET /health"],
+        "mockExitCriteria": []
+      },
+      "externalServices": [],
+      "dependencies": ["T-002"],
+      "priority": 3,
+      "rules_files": [
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 2,
+      "blocked": false,
+      "notes": "[PASS] T-003 - ConfigManager + config.toml 加载 debug=True；GET /health 200\n详见：.sdd/test-reports/test-T-003.md",
+      "user_gate": false
+    },
+    {
+      "id": "T-004",
+      "title": "WebSocket 服务端骨架（连接管理与心跳）",
+      "type": "backend",
+      "description": "在 backend/src/api/websocket.py 实现 WS /ws：接受连接、管理活跃连接表、30 秒心跳 ping/pong、断线清理；消息接收框架可解析 type=query 并校验长度 1-500；暂不接入 LangGraph，可先回显或占位。符合 api-contracts.md 连接约定。",
+      "source_feature": "B00-05",
+      "acceptanceCriteria": [
+        "WebSocket 端点 /ws 可建立连接，客户端 ping 后服务端回复 pong",
+        "发送非法 query（空或超长）时，服务端推送 type=error、error_code=INVALID_INPUT 的消息",
+        "连接断开后服务端清理连接记录，无泄漏"
+      ],
+      "technicalChecks": [
+        "python3.11 -m pytest backend/tests -k websocket 通过",
+        "python3.11 -m ruff check backend/src backend/tests 通过",
+        "python3.11 -m mypy backend/src backend/tests 通过",
+        "cd backend && PYTHONPATH=.. python3.11 -m uvicorn src.main:app 短时启动后 WebSocket 握手成功",
+        "消息 JSON 结构与 api-contracts.md 一致"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": [],
+        "services": [],
+        "realApiEndpoints": ["WS /ws"],
+        "mockExitCriteria": []
+      },
+      "externalServices": [],
+      "dependencies": ["T-003"],
+      "priority": 4,
+      "rules_files": [
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 0,
+      "blocked": false,
+      "notes": "",
+      "user_gate": false
+    },
+    {
+      "id": "T-005",
+      "title": "LangGraph Workflow（AgentState / Planner / Executor）",
+      "type": "backend",
+      "description": "实现 backend/src/core/ 下 AgentState、Planner 节点（COT，DeepSeek）、Executor 节点（ReAct，DeepSeek）、StateGraph 与条件路由；硬限制 Planner 最多 4 次迭代、Executor 每轮最多 2 次、子任务最多 10 个；LLM 失败最多重试 3 次；为后续 WebSocket 推送预留状态回调钩子。",
+      "source_feature": "B01-01,B01-02,B01-03,B01-04,B05-02,B05-03",
+      "acceptanceCriteria": [
+        "AgentState 包含 query、subtasks、messages、iteration 等 Plan/PRD 约定字段",
+        "单元/集成测试可在无前端情况下跑通一次「北京3日游」Workflow，产出 Markdown 形态 final_answer 字符串",
+        "超过 Planner 4 次或子任务 10 个时 Workflow 强制结束并返回可识别错误",
+        "DeepSeek 配置从 .env 读取，调用失败有日志且触发重试逻辑（最多 3 次）"
+      ],
+      "technicalChecks": [
+        "python3.11 -m pytest backend/tests -k langgraph 通过",
+        "python3.11 -m ruff check backend/src backend/tests 通过",
+        "python3.11 -m mypy backend/src backend/tests 通过",
+        "必要服务 Key 已按配置字段提供且未硬编码",
+        "DeepSeek 真实调用冒烟通过；若 Key 缺失测试报告标记 Mock/fallback",
+        "外部服务调用失败时有清晰错误处理和日志，不静默吞错"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": [],
+        "services": [],
+        "realApiEndpoints": [],
+        "mockExitCriteria": []
+      },
+      "externalServices": ["DeepSeek Chat"],
+      "dependencies": ["T-004"],
+      "priority": 5,
+      "rules_files": [
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md",
+        "dev-standards/backend-plugin.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 2,
+      "blocked": false,
+      "notes": "",
+      "user_gate": false
+    },
+    {
+      "id": "T-006",
+      "title": "五工具层实现（天气 / 穿衣 / POI / 搜索）",
+      "type": "backend",
+      "description": "在 backend/src/tools/ 实现 temperature_search（高德天气）、cloth_advice（DeepSeek）、search_restaurants、search_attractions（高德 POI）、web_search（Tavily）；httpx trust_env=False；单工具超时 30s；API 失败时工具层 Mock 降级并记录日志。",
+      "source_feature": "B02-01,B02-02,B02-03,B02-04,B02-05,B05-01",
+      "acceptanceCriteria": [
+        "五个工具均可被 Executor 调用并返回结构化结果",
+        "配置齐全时，temperature_search 对「北京」返回真实天气字段；web_search 返回真实搜索结果摘要",
+        "API Key 缺失或限流时，工具返回 Mock 静态数据且日志标明降级，不崩溃"
+      ],
+      "technicalChecks": [
+        "python3.11 -m pytest backend/tests -k tools 通过",
+        "python3.11 -m ruff check backend/src backend/tests 通过",
+        "AMAP_API_KEY、TAVILY_API_KEY、DEEPSEEK_API_KEY 从 .env 读取",
+        "Tester 具备各服务测试 Key；真实 API 冒烟通过或报告标记降级验收",
+        "工具超时 30s 可测",
+        "外部服务调用失败时有清晰错误处理和日志"
+      ],
+      "frontendIntegration": {
+        "required": false,
+        "pages": [],
+        "services": [],
+        "realApiEndpoints": [],
+        "mockExitCriteria": []
+      },
+      "externalServices": [
+        "DeepSeek Chat",
+        "高德天气 API",
+        "高德 POI API",
+        "Tavily Search API"
+      ],
+      "dependencies": ["T-005"],
+      "priority": 6,
+      "rules_files": [
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md",
+        "dev-standards/backend-plugin.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 1,
+      "blocked": false,
+      "notes": "",
+      "user_gate": false
+    },
+    {
+      "id": "T-007",
+      "title": "旅行规划全流程闭环（LangGraph + WebSocket 推送 + 前端切真实）",
+      "type": "integration",
+      "description": "将 LangGraph Workflow 接入 WebSocket：接收 query 启动图，推送 node_status、edge_highlight、log、final_answer、error（B03）；前端 VITE_USE_MOCK=false 时 websocket.ts 连接真实 ws://localhost:8000/ws，移除本功能 Mock 分支与 [Mock] 文案；完成 B04 联调。覆盖 F-01-01～F-01-04。",
+      "source_feature": "B03,B04,F-01-01,F-01-02,F-01-03,F-01-04",
+      "acceptanceCriteria": [
+        "用户在主页输入「帮我规划北京3日游」并发送，输入框禁用直至出现最终回答或错误",
+        "发送后左侧 Planner 节点先变蓝并显示迭代进度，随后 Executor 执行时显示子任务进度；Planner↔Executor 流转时对应箭头按约定高亮约 3 秒",
+        "右侧日志区实时追加带时间戳的结构化日志（Planner 分解、Executor 调工具等）",
+        "流程结束后底部回答区展示 Markdown 旅行规划（含天气、景点、餐厅等要素），输入框恢复可用",
+        "页面无 [Mock]、演示模式等 Mock-only 提示；开发者工具可见 WebSocket 帧来自真实后端而非 frontend/src/mocks/*"
+      ],
+      "technicalChecks": [
+        "Typecheck passes",
+        "Lint passes",
+        "python3.11 -m pytest backend/tests -k integration 通过",
+        "VITE_USE_MOCK=false 时前端走真实 WebSocket",
+        "五种 WS 消息格式与 api-contracts.md 一致",
+        "DeepSeek/高德/Tavily 真实联调通过或测试报告明确标记降级验收",
+        "必要服务 Key 已配置且未硬编码",
+        "真实联调失败时本任务不得 PASS"
+      ],
+      "frontendIntegration": {
+        "required": true,
+        "pages": ["frontend/src/App.vue"],
+        "services": ["frontend/src/services/websocket.ts", "frontend/src/store/agent.ts"],
+        "realApiEndpoints": ["WS /ws"],
+        "mockExitCriteria": [
+          "VITE_USE_MOCK=false 时不再 import 或调用 websocket.mock.ts",
+          "发送 query 后消息经真实 WebSocket 到达后端并触发 LangGraph",
+          "页面移除本流程相关的 Mock 提示文案"
+        ]
+      },
+      "externalServices": [
+        "DeepSeek Chat",
+        "高德天气 API",
+        "高德 POI API",
+        "Tavily Search API"
+      ],
+      "dependencies": ["T-006"],
+      "priority": 7,
+      "rules_files": [
+        "dev-standards/frontend.md",
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md",
+        "dev-standards/backend-plugin.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 1,
+      "blocked": false,
+      "notes": "",
+      "user_gate": true
+    },
+    {
+      "id": "T-008",
+      "title": "WebSocket 连接管理与错误处理闭环",
+      "type": "integration",
+      "description": "完善前端 websocket.ts：页面加载自动连接、30s 心跳、断线最多重连 3 次（间隔 3s）、失败后提示刷新；后端工具超时/LLM 错误/MAX_ITERATIONS 推送 error；前端日志红色展示、节点 error 态、alert 提示（PRD V1 简化版，不用 Toast Modal）；实现 B05-04 前后端断线重连。不包含 PRD V2 的「重置对话」按钮。",
+      "source_feature": "B05,F-01-05,F-01-06",
+      "acceptanceCriteria": [
+        "用户打开主页后，页面自动尝试连接 WebSocket；连接成功后可正常发送 Query（依赖 T-007 已通的主流程）",
+        "用户手动断开网络或停止后端后，页面显示重连中状态，最多自动重连 3 次；仍失败则提示「连接失败，请刷新页面重试」",
+        "当后端模拟工具超时或 LLM 错误时，日志区出现红色错误行，对应 Executor/Planner 节点变红，并弹出 alert「发生错误：…，请刷新页面重试」，输入框恢复可编辑",
+        "页面仍无「重置对话」按钮；用户通过刷新浏览器开始新对话"
+      ],
+      "technicalChecks": [
+        "Typecheck passes",
+        "Lint passes",
+        "python3.11 -m pytest backend/tests -k error 通过",
+        "前端心跳与重连逻辑有单元或 E2E 覆盖",
+        "error 消息 error_code 枚举符合 api-contracts.md",
+        "VITE_USE_MOCK=false 时重连与错误路径走真实 WebSocket",
+        "外部服务失败时错误可观测，不静默吞错"
+      ],
+      "frontendIntegration": {
+        "required": true,
+        "pages": ["frontend/src/App.vue"],
+        "services": ["frontend/src/services/websocket.ts"],
+        "realApiEndpoints": ["WS /ws"],
+        "mockExitCriteria": [
+          "连接/重连/错误处理不再依赖 Mock 定时器模拟",
+          "error 类型消息由真实后端推送触发"
+        ]
+      },
+      "externalServices": ["DeepSeek Chat"],
+      "dependencies": ["T-007"],
+      "priority": 8,
+      "rules_files": [
+        "dev-standards/frontend.md",
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md"
+      ],
+      "status": "passed",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 1,
+      "blocked": false,
+      "notes": "",
+      "user_gate": true
+    },
+    {
+      "id": "T-009",
+      "title": "E2E 回归与交付验收",
+      "type": "integration",
+      "description": "全系统回归：多组旅行 Query、空/超长/特殊字符边界、并发 WebSocket、长时间运行、断线恢复、工具失败降级；核对 Plan 验收清单与 api-contracts.md；输出测试报告；确认 ruff/mypy/pytest 与前端 typecheck/lint 全绿。",
+      "source_feature": "阶段5-E2E",
+      "acceptanceCriteria": [
+        "用户使用至少 3 组不同旅行问题（如北京3日游、上海周末、成都美食）均可完成「输入→流转图→日志→Markdown 回答」全流程",
+        "边界场景：空 Query、超 500 字 Query 在前端被拦截并提示，不导致服务崩溃",
+        "断线重连与工具失败场景下，用户仍能通过刷新或重试获得可理解反馈，无白屏死锁",
+        "最终交付清单（Plan 第九章）核心项已由用户抽查确认"
+      ],
+      "technicalChecks": [
+        "python3.11 -m ruff check backend/src backend/tests 通过",
+        "python3.11 -m mypy backend/src backend/tests 通过",
+        "python3.11 -m pytest backend/tests 通过",
+        "前端 Typecheck passes",
+        "前端 Lint passes",
+        "E2E 或 Playwright 脚本覆盖主流程与关键边界",
+        "外部服务真实联调状态在测试报告中逐项记录（含降级项）"
+      ],
+      "frontendIntegration": {
+        "required": true,
+        "pages": ["frontend/src/App.vue"],
+        "services": ["frontend/src/services/websocket.ts"],
+        "realApiEndpoints": ["GET /health", "WS /ws"],
+        "mockExitCriteria": ["全项目 VITE_USE_MOCK=false 下主流程无 Mock 依赖"]
+      },
+      "externalServices": [
+        "DeepSeek Chat",
+        "高德天气 API",
+        "高德 POI API",
+        "Tavily Search API"
+      ],
+      "dependencies": ["T-008"],
+      "priority": 9,
+      "rules_files": [
+        "dev-standards/frontend.md",
+        "dev-standards/backend-dev.md",
+        "dev-standards/backend-layers.md"
+      ],
+      "status": "pending",
+      "developer_id": null,
+      "tester_id": null,
+      "retry_count": 0,
+      "blocked": false,
+      "notes": "仅做全系统复查，不承担各功能首次真实联调",
+      "user_gate": true
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#213145",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "outline": "#727785",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#0b1c30",
+                        "primary-container": "#2170e4",
+                        "primary-fixed-dim": "#adc6ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "tertiary-fixed": "#ffdcc6",
+                        "primary-fixed": "#d8e2ff",
+                        "surface-bright": "#f8f9ff",
+                        "surface-container-high": "#dce9ff",
+                        "on-secondary-fixed": "#002113",
+                        "surface-tint": "#005ac2",
+                        "secondary": "#006c49",
+                        "on-tertiary-fixed-variant": "#723600",
+                        "on-tertiary-fixed": "#311400",
+                        "tertiary-fixed-dim": "#ffb786",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#0b1c30",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#e5eeff",
+                        "on-secondary-container": "#00714d",
+                        "tertiary": "#924700",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001a42",
+                        "on-tertiary-container": "#fffbff",
+                        "secondary-fixed-dim": "#4edea3",
+                        "primary": "#0058be",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#cbdbf5",
+                        "surface-container-low": "#eff4ff",
+                        "tertiary-container": "#b75b00",
+                        "secondary-container": "#6cf8bb",
+                        "surface": "#f8f9ff",
+                        "on-surface-variant": "#424754",
+                        "background": "#f8f9ff",
+                        "on-primary-fixed-variant": "#004395",
+                        "on-secondary-fixed-variant": "#005236",
+                        "outline-variant": "#c2c6d6",
+                        "surface-variant": "#d3e4fe",
+                        "inverse-primary": "#adc6ff",
+                        "secondary-fixed": "#6ffbbe",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-container": "#fefcff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "page_margin": "24px",
+                        "stack_md": "12px",
+                        "card_padding": "20px",
+                        "gutter": "16px",
+                        "stack_sm": "8px"
+                    },
+                    "fontFamily": {
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "display": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "code-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "display": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .workflow-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dashed-connector { border-left: 2px dashed #E5E7EB; height: 32px; }
+    </style>
+</head>
+<body class="overflow-hidden">
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="font-display text-display font-bold text-primary">Manus Agent</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<nav class="hidden md:flex gap-6">
+<a class="text-primary font-bold border-b-2 border-primary py-1 font-label-sm text-label-sm" href="#">Workflow</a>
+<a class="text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 py-1 font-label-sm text-label-sm" href="#">Planner</a>
+<a class="text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 py-1 font-label-sm text-label-sm" href="#">Executor</a>
+<a class="text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 py-1 font-label-sm text-label-sm" href="#">Logs</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer" data-icon="help">help</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer" data-icon="settings">settings</span>
+<img alt="User profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A professional headshot of a person with a friendly expression, captured with high-end portrait lighting and a soft-focus background. The image has a clean, modern aesthetic with a cool-toned color palette that integrates perfectly with a sophisticated enterprise UI design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjF3ZBiy_by5Dmf00StKFDykLawuuXM_sJzeGVFgEQUUf0kPsi_wOMoPIdkDaxGo_nFuqNo2tSTujhbaVSwJJivgyw9g8wpQtTNKVVk11U2ytDuMDz-OeLhdYeTJRz-QQc7dJCJd9W7sC12DYpLo-54f3dJQCKulDvt0W5X6vWgaXpnjFm3Iqqh1vIAmdS7H1GZ6Rhu4iHNYb6sA3RQJjG7a8_GbY8jJBbyvdWHCPeuMvCcDu0xd69rkOgdX6KxMq-XqctygFIgYg"/>
+</div>
+</header>
+<!-- Side Navigation Bar (Shared Component) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-surface-container-low border-r border-outline-variant flex flex-col py-3 px-4 z-40">
+<div class="mb-8 px-2">
+<h2 class="font-headline-sm text-headline-sm font-black text-on-surface">Manus System</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Multi-Agent Orchestrator</p>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 bg-primary-container text-on-primary-container rounded-lg font-semibold scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-label-sm text-label-sm">Workflow</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-transform duration-150 scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="strategy">strategy</span>
+<span class="font-label-sm text-label-sm">Planner</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-transform duration-150 scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-label-sm text-label-sm">Executor</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-transform duration-150 scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="list_alt">list_alt</span>
+<span class="font-label-sm text-label-sm">Logs</span>
+</a>
+</nav>
+<div class="mt-auto pt-4 border-t border-outline-variant">
+<button class="w-full bg-primary text-on-primary py-2 rounded-lg font-semibold mb-4 hover:opacity-90 transition-opacity">
+                New Mission
+            </button>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-sm text-label-sm">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 h-[calc(100vh-64px)] flex flex-col">
+<!-- Section 1: Input Area (96px high) -->
+<section class="h-24 bg-white px-6 flex items-center gap-4 flex-none border-b border-outline-variant shadow-sm z-10">
+<div class="flex-1 flex items-center bg-surface-container-low rounded-xl px-4 py-3 border border-outline-variant focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-outline mr-3" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface font-body-md text-body-md placeholder-on-surface-variant/60" placeholder="输入旅行问题，例如：帮我规划一下北京3日游" type="text"/>
+</div>
+<button class="bg-primary text-on-primary px-8 py-3 rounded-xl font-semibold flex items-center gap-2 hover:bg-primary-fixed-dim hover:text-on-primary-fixed transition-colors shadow-sm">
+<span>发送</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="send">send</span>
+</button>
+</section>
+<!-- Section 2 & 3: Content Split -->
+<section class="flex-1 flex p-6 gap-6 overflow-hidden">
+<!-- Left: Flow Graph Area (480px) -->
+<div class="w-[480px] bg-white rounded-xl border border-outline-variant flex flex-col items-center py-10 overflow-y-auto shadow-sm">
+<!-- START NODE -->
+<div class="px-6 py-2 bg-[#F3F4F6] text-on-surface-variant font-bold rounded-lg border border-outline-variant mb-2">
+                    START
+                </div>
+<div class="h-8 w-[2px] bg-outline-variant mb-2"></div>
+<span class="material-symbols-outlined text-outline-variant mb-2" data-icon="expand_more">expand_more</span>
+<!-- PLANNER CARD -->
+<div class="w-64 bg-white border-2 border-[#3B82F6] rounded-xl p-4 shadow-md flex flex-col gap-2 transform hover:scale-105 transition-transform">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#3B82F6]" data-icon="hourglass_empty">hourglass_empty</span>
+<span class="font-headline-md text-headline-md text-on-surface">Planner</span>
+</div>
+<span class="bg-primary-container text-white text-[10px] px-2 py-0.5 rounded-full font-bold">迭代 2/4</span>
+</div>
+<p class="text-on-surface-variant font-label-sm text-label-sm">(COT) Chain of Thought</p>
+</div>
+<!-- BI-DIRECTIONAL ARROWS -->
+<div class="flex flex-col items-center py-4">
+<div class="flex gap-8">
+<span class="material-symbols-outlined text-[#3B82F6] animate-bounce" data-icon="south">south</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="north">north</span>
+</div>
+</div>
+<!-- EXECUTOR CARD -->
+<div class="w-64 bg-white border-2 border-[#22C55E] rounded-xl p-4 shadow-md flex flex-col gap-2 transform hover:scale-105 transition-transform">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#22C55E]" data-icon="check_circle">check_circle</span>
+<span class="font-headline-md text-headline-md text-on-surface">Executor</span>
+</div>
+<span class="bg-[#22C55E] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">子任务 3/5</span>
+</div>
+<p class="text-on-surface-variant font-label-sm text-label-sm">(ReAct) Reason + Act</p>
+</div>
+<div class="h-8 w-[2px] bg-outline-variant mt-4 mb-2"></div>
+<span class="material-symbols-outlined text-outline-variant mb-2" data-icon="expand_more">expand_more</span>
+<!-- END NODE -->
+<div class="px-6 py-2 bg-[#22C55E] text-white font-bold rounded-lg border border-[#16a34a] shadow-sm">
+                    END
+                </div>
+</div>
+<!-- Right: Logs and Results -->
+<div class="flex-1 flex flex-col gap-6 overflow-hidden">
+<!-- Live Logs (70% Height) -->
+<div class="flex-[0.7] bg-white rounded-xl border border-outline-variant flex flex-col overflow-hidden shadow-sm">
+<div class="px-page_margin py-3 border-b border-outline-variant bg-surface flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md">🔊 实时日志</span>
+</div>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">运行中</span>
+</div>
+</div>
+<div class="flex-1 p-card_padding overflow-y-auto space-y-3 bg-[#FAFBFF]">
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-primary/10 bg-primary/5 text-primary border-l-4">
+                            [Planner] 分析用户需求：北京3日游，关键词：历史、美食、舒适
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-[#22C55E]/10 bg-[#22C55E]/5 text-[#006c49] border-l-4">
+                            [Executor] 正在搜索：北京11月份历史天气与故宫余票情况...
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-primary/10 bg-primary/5 text-primary border-l-4">
+                            [Planner] 策略调整：因故宫周一闭馆，调整第一天为天坛与什刹海
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-[#22C55E]/10 bg-[#22C55E]/5 text-[#006c49] border-l-4">
+                            [Executor] 正在检索：什刹海周边口碑最佳的北京菜餐厅...
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-[#22C55E]/10 bg-[#22C55E]/5 text-[#006c49] border-l-4">
+                            [Executor] 确认结果：四季民福烤鸭（什刹海店）预约信息已提取
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-primary/10 bg-primary/5 text-primary border-l-4">
+                            [Planner] 正在生成详细日程安排，合并交通耗时估算
+                        </div>
+<div class="font-code-sm text-code-sm p-3 rounded-lg border border-[#22C55E]/10 bg-[#22C55E]/5 text-[#006c49] border-l-4">
+                            [Executor] 成功获取长城（慕田峪）专线班车实时时刻表
+                        </div>
+</div>
+</div>
+<!-- Answer Card (280px Fixed Height) -->
+<div class="h-[280px] bg-white rounded-xl border border-outline-variant flex flex-col overflow-hidden shadow-md">
+<div class="px-page_margin py-3 border-b border-outline-variant bg-surface flex items-center gap-2">
+<span class="text-headline-md font-headline-md">📝 旅行规划</span>
+</div>
+<div class="flex-1 p-card_padding overflow-y-auto grid grid-cols-4 gap-4">
+<!-- Summary -->
+<div class="space-y-2">
+<h4 class="font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="cloud">cloud</span> 天气概况
+                            </h4>
+<p class="text-body-md font-body-md text-on-surface-variant">晴转多云，4°C - 12°C，建议穿呢大衣。空气质量优。</p>
+</div>
+<!-- Day 1 -->
+<div class="space-y-2 border-l border-outline-variant pl-4">
+<h4 class="font-bold text-on-surface">第一天：古都风韵</h4>
+<ul class="text-body-md font-body-md text-on-surface-variant space-y-1">
+<li>• 上午：天坛公园（祈年殿）</li>
+<li>• 下午：什刹海 &amp; 烟袋斜街</li>
+<li>• 晚餐：四季民福烤鸭</li>
+</ul>
+</div>
+<!-- Day 2 -->
+<div class="space-y-2 border-l border-outline-variant pl-4">
+<h4 class="font-bold text-on-surface">第二天：皇城记忆</h4>
+<ul class="text-body-md font-body-md text-on-surface-variant space-y-1">
+<li>• 上午：故宫博物院</li>
+<li>• 下午：景山公园俯瞰全城</li>
+<li>• 晚上：三里屯夜生活</li>
+</ul>
+</div>
+<!-- Day 3 -->
+<div class="space-y-2 border-l border-outline-variant pl-4">
+<h4 class="font-bold text-on-surface">第三天：长城之巅</h4>
+<ul class="text-body-md font-body-md text-on-surface-variant space-y-1">
+<li>• 全天：慕田峪长城</li>
+<li>• 交通：赞巴士专线直达</li>
+<li>• 结束：送机/送站</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+        // Lightweight atmospheric interaction
+        document.querySelectorAll('.hover\\:scale-105').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            });
+        });
+    </script>
+</body></html>
